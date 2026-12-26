@@ -1,0 +1,23 @@
+{
+  "name": "NSS UNIT 393",
+  "short_name": "NSS 393",
+  "description": "NSS Unit 393 \u2022 Offline-first calendar, volunteer service planning, records and creative tools.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07101f",
+  "theme_color": "#0b1f55",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
