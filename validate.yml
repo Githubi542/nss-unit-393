@@ -1,0 +1,46 @@
+name: Validate NSS 393 package
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - 'wrangler.jsonc'
+      - 'scripts/**'
+      - '.github/workflows/**'
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Node.js LTS
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - name: Show toolchain
+        run: node --version && npm --version
+      - name: Use npm 11 for compatible install-script behavior
+        run: npm install --global npm@11
+      - name: Install dependencies
+        run: if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+      - name: Upload generated dependency lockfile for initial repository bootstrap
+        if: hashFiles('package-lock.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: NSS-393-package-lock-bootstrap
+          path: package-lock.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Validate release package
+        run: npm run check
+      - name: Check JavaScript syntax
+        run: npm run check:syntax
+      - name: Validate Wrangler configuration (dry run)
+        run: npm run deploy:dry
