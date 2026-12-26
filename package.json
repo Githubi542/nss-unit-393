@@ -1,0 +1,43 @@
+{
+  "name": "nss393-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NSS Unit 393 consolidated V1 offline-first PWA and Capacitor Android app",
+  "scripts": {
+    "check": "node scripts/preflight.mjs && node scripts/test-editorial.mjs && node scripts/audit.mjs",
+    "dev": "wrangler dev --config wrangler.jsonc",
+    "deploy:dry": "wrangler deploy --dry-run --config wrangler.jsonc",
+    "preview:upload": "wrangler versions upload --config wrangler.jsonc",
+    "deploy": "wrangler deploy --config wrangler.jsonc",
+    "deployments": "wrangler deployments list --name switch",
+    "rollback": "wrangler rollback --name switch",
+    "android:setup": "cap add android",
+    "android:sync": "npm run build:native && cap sync android",
+    "android:open": "cap open android",
+    "android:debug": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:release": "npm run android:sync && cd android && ./gradlew assembleRelease",
+    "android:doctor": "cap doctor",
+    "build:native": "esbuild public/nss393-capacitor-native.js --bundle --format=iife --platform=browser --target=es2020 --outfile=public/nss393-capacitor-native.bundle.js",
+    "check:syntax": "node scripts/check-syntax.mjs",
+    "check:editorial": "node scripts/test-editorial.mjs",
+    "check:audit": "node scripts/audit.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/local-notifications": "9.0.1",
+    "@capacitor/share": "9.0.2",
+    "@capacitor/splash-screen": "9.0.3",
+    "@capacitor/status-bar": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "esbuild": "0.28.2",
+    "wrangler": "4.177.0"
+  },
+  "engines": {
+    "node": ">=24 <27",
+    "npm": ">=11 <12"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "package": "NSS 393 Android Capacitor 9.2.1 V1.0.0 consolidated release",
+  "toolchain": {
+    "node": "26.15.0 LTS",
+    "capacitor": "9.2.1",
+    "java": "21",
+    "android_sdk": "37",
+    "plugins": "Latest stable compatible versions pinned in package.json"
+  },
+  "checks": [
+    {
+      "name": "Capacitor 9 app config",
+      "status": "PASS"
+    },
+    {
+      "name": "Android workflow uses current action releases",
+      "status": "PASS"
+    },
+    {
+      "name": "Android workflow builds a debug APK and verifies output",
+      "status": "PASS"
+    },
+    {
+      "name": "Native bridge imports official Capacitor plugins",
+      "status": "PASS"
+    },
+    {
+      "name": "Native bridge bundle build command",
+      "status": "PASS"
+    },
+    {
+      "name": "Native-only bundle loading guard",
+      "status": "PASS"
+    },
+    {
+      "name": "Native service-worker registration is disabled",
+      "status": "PASS"
+    },
+    {
+      "name": "Stable main data key preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "Backup includes reminders",
+      "status": "PASS"
+    },
+    {
+      "name": "Restore includes reminders",
+      "status": "PASS"
+    },
+    {
+      "name": "No release keystore is packaged",
+      "status": "PASS"
+    },
+    {
+      "name": "Native notification permission and test notification bridge",
+      "status": "STATIC PASS"
+    },
+    {
+      "name": "Discovery Hub included in offline web bundle",
+      "status": "PASS"
+    },
+    {
+      "name": "Editorial/location helper included in offline shell",
+      "status": "PASS"
+    },
+    {
+      "name": "Structured diary/documentary location fields are additive",
+      "status": "PASS"
+    }
+  ],
+  "not_performed": [
+    "Android APK compilation: Android SDK/Gradle toolchain unavailable in packaging environment",
+    "Target-phone installation and runtime test",
+    "Release signing",
+    "Cloudflare deployment",
+    "Native notification delivery and channel sound on target phone"
+  ],
+  "releaseVersion": "1.0.0",
+  "release": "nss393-v1-2026-12-26",
+  "editorialLocationEnhancements": {
+    "added": true,
+    "notes": "See docs/EDITORIAL.md",
+    "targetDeviceTested": false
+  }
+}

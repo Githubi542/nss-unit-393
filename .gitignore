@@ -1,0 +1,20 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+NSS_393_OFFLINE_BACKUP.json
+*VOLUNTEER*BACKUP*
+
+# Capacitor-generated Android project and local build outputs
+android/
+node_modules/
+*.jks
+*.keystore
+local.properties
+
+# Generated Capacitor native bridge bundle
+public/nss393-capacitor-native.bundle.js

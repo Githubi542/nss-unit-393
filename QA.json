@@ -1,0 +1,110 @@
+{
+  "app": "NSS Unit 393 / GHHS Pookkottumpadam",
+  "candidate": "V1.0.0 consolidated release",
+  "date": "2026-12-26",
+  "static_checks": [
+    {
+      "name": "Primary data key retained",
+      "status": "PASS",
+      "detail": "nss393-unit-v1 unchanged; no localStorage.clear() added."
+    },
+    {
+      "name": "Existing feature modules retained",
+      "status": "PASS",
+      "detail": "Calendar, plans, records, Studio, advanced add-on, reminders and Date Atlas remain present."
+    },
+    {
+      "name": "Discovery Hub included in offline shell",
+      "status": "PASS",
+      "detail": "Mini-games, story, quiz, NSS Compass and directory module are linked and precached."
+    },
+    {
+      "name": "Editable directory uses separate storage",
+      "status": "PASS",
+      "detail": "Directory metadata uses nss393-directory-v1; uploaded photos use IndexedDB."
+    },
+    {
+      "name": "Notification permission is user initiated",
+      "status": "PASS",
+      "detail": "PWA and Capacitor notification permission flows are explicit; native notification test uses local notification API."
+    },
+    {
+      "name": "Local folder auto-backup is opt-in",
+      "status": "PASS",
+      "detail": "Requires a previously selected folder and persistent permission; no cloud upload is enabled."
+    },
+    {
+      "name": "Original high-resolution logo retained",
+      "status": "PASS",
+      "detail": "Original 2048x2048 PNG remains packaged and is used for Studio logo sticker and poster export; WebP derivative is also retained."
+    },
+    {
+      "name": "Toolchain versions checked",
+      "status": "PASS",
+      "detail": "Node 26.15.0 and Java 21 are configured in CI. Capacitor core/android/CLI 9.2.1 and Wrangler 4.177.0 are pinned; public package/release pages checked on 26 Dec 2026 show these as current stable versions. Capacitor plugin packages and esbuild remain pinned compatibility choices; they are not claimed to be the newest release of each package."
+    },
+    {
+      "name": "Service worker cache revision advanced",
+      "status": "PASS",
+      "detail": "Unique V1.0.0 cache namespace; previous caches remain available as install fallback until the new shell is populated."
+    },
+    {
+      "name": "NSS logo explainer and official references",
+      "status": "PASS",
+      "detail": "Official NSS detail page and Revised Manual references included; unit app is not described as government-endorsed."
+    },
+    {
+      "name": "Location hierarchy and Malappuram taluk source",
+      "status": "PASS",
+      "detail": "Reusable location fields added; Malappuram taluks source-backed, unknown taluk levels manually editable."
+    },
+    {
+      "name": "Editorial provenance safeguards",
+      "status": "PASS",
+      "detail": "Official badge requires HTTPS .gov.in/.nic.in URL; unit-confirmed requires human review flag; other states remain visibly draft/unverified."
+    },
+    {
+      "name": "Language mode avoids blind fallback",
+      "status": "PASS",
+      "detail": "English/Malayalam/Hindi starter content retained; other languages explicitly manual-authored, not silently substituted."
+    },
+    {
+      "name": "Existing locality-aware identity/profile features retained",
+      "status": "PASS",
+      "detail": "Identity card, local unit location profile, premade write-up templates and NSS393LocalContent compatibility API are included in the consolidated V1 modules."
+    }
+  ],
+  "executed": {
+    "release_preflight": "PASS",
+    "javascript_syntax": "PASS",
+    "json_parse": "PASS",
+    "offline_asset_manifest_consistency": "PASS",
+    "original_logo_dimensions": "PASS (2048x2048 PNG retained)",
+    "zip_integrity": "PASS (final archive verified with unzip -t)",
+    "editorial_tests": "PASS (location data, profile defaults, source classification, compatibility API, badge content and form generation)",
+    "package_audit": "PASS (V1 identity, stable storage key, Android ID, manifest icons, local HTML assets and service-worker assets)",
+    "source_preservation": "PASS (all previous public runtime paths retained; original high-resolution logo and core modules byte-identical)",
+    "zip_extraction": "PASS (single nss393-v1 root folder; no duplicate paths or unsafe paths)"
+  },
+  "not_performed": [
+    "npm install/package-lock generation and native build in this environment",
+    "Android APK compilation/signing and target-phone installation",
+    "PWA and Android runtime interaction tests",
+    "Actual notification delivery and custom sound verification on a device",
+    "Folder permission revocation and background execution tests",
+    "Cloud sync is not implemented or configured",
+    "Live Cloudflare preview/production deployment",
+    "Real user-data backup/restore round-trip",
+    "Node 26/npm 11 dependency installation and lockfile generation; available packaging runtime is Node 22/npm 10 and project engine-strict rejects it",
+    "Chromium headless browser smoke test did not complete in the packaging environment",
+    "Capacitor CLI doctor and Android build because project dependencies and Android SDK are not installed here"
+  ],
+  "release_note": "V1-branded consolidated package. Static source checks and archive integrity pass. This does not certify Android/PWA runtime behavior, signed APK output, real-device notifications, browser offline cold-start, or live Cloudflare deployment.",
+  "releaseVersion": "1.0.0",
+  "release": "nss393-v1-2026-12-26",
+  "editorialLocationEnhancements": {
+    "added": true,
+    "notes": "See docs/EDITORIAL.md",
+    "targetDeviceTested": false
+  }
+}

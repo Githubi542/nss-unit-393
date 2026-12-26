@@ -1,0 +1,11 @@
+{
+  // IMPORTANT: this name must match the EXISTING Worker serving
+  // https://switch.nssunit393.workers.dev/ . Do not rename or create a replacement Worker.
+  "name": "switch",
+  "compatibility_date": "2026-12-26",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}
