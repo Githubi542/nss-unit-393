@@ -1,0 +1,62 @@
+name: NSS 393 bug report
+description: Report a reproducible app, offline, data or build problem.
+title: "[Bug]: "
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include volunteer names, phone numbers, photographs, backup files, passwords or API tokens."
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Offline launch / service worker
+        - Calendar / date information
+        - Volunteer profiles / fixed slots
+        - Backup / restore / data migration
+        - Settings / themes
+        - Creative Studio / media
+        - Android APK / native bridge
+        - GitHub Actions / Cloudflare deployment
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version or commit
+      placeholder: "V1.0.0 / commit SHA"
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network state
+      options: [Online, Offline / airplane mode, Network changes during use, Not applicable]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the smallest reliable sequence that reproduces the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result and exact error text
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Device and browser / Android details
+      placeholder: "Android version, browser/WebView version, PWA or APK"
