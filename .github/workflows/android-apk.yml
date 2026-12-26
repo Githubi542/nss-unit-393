@@ -30,7 +30,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
       - name: Install Android platform and build tools
-        run: sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0"
       - name: Use npm 11 for compatible install-script behavior
         run: npm install --global npm@11
       - name: Install JavaScript dependencies
