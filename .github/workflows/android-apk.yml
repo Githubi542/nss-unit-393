@@ -39,6 +39,10 @@ jobs:
         run: npm run check && npm run check:syntax
       - name: Build native bridge bundle
         run: npm run build:native
+      - name: Verify TypeScript installation
+        run: |
+          npm ls typescript
+          node -p "require.resolve('typescript')"
       - name: Generate Capacitor 9 Android project
         run: npx cap add android
       - name: Sync offline app and native plugins
