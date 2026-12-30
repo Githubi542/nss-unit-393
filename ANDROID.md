@@ -9,7 +9,7 @@ The same `public/` files remain the Cloudflare website/PWA source. Cloudflare de
 ### Native integrations added
 
 - Android share sheet for app-generated downloads (backup JSON, CSV, PNG, WebM and other generated data/blob downloads). The user chooses where to save/share; this app does not upload exports itself.
-- Android local notifications for dated NSS reminders. Since the current reminder UI asks for a date but no time, notifications are scheduled for 9:00 AM device-local time. Permission is requested when a dated reminder is added. Past dates are not scheduled.
+- Android local notifications for dated NSS reminders, at the time you set (default 9:00 AM). Android may delay them a few minutes to save battery. Permission is asked only when you add a dated reminder or send a test. No exact-alarm permission is requested.
 - Native status bar and splash-screen configuration.
 - App-bundled offline files; the browser service-worker auto-update mechanism is disabled inside the APK. APK updates must be installed as newer APKs signed with the same signing key.
 - Regular backup now includes the separate `nss393-local-reminders-v1` reminders collection; restore imports it when present. Older backups without this field leave current reminders unchanged.
@@ -28,13 +28,15 @@ The folder-backup picker uses the browser File System Access API and may remain 
 - Uninstalling the APK removes its private app data. Keep periodic external backups.
 - Never publish real volunteer data, backup JSON, signing keys or passwords in a public repository.
 
-## Build on GitHub (suitable when you only have an Android phone)
+## Build on GitHub
 
-1. Create a private GitHub repository for this source. Upload the extracted contents of this folder (not the ZIP itself). Do not upload real volunteer records or backups.
-2. Open the repository's **Actions** tab and allow workflows if prompted.
-3. Run **Build NSS 393 Android APK** using **Run workflow**, or push a change to `main`.
-4. Open the completed workflow run and download the `NSS-393-debug-apk` artifact. Extract it and install `app-debug.apk` on the Android phone. Android may ask you to allow installation from the app you used to open the file.
-5. This debug APK is for testing. It is not a stable production update channel because the GitHub runner's debug signing key may change between runs.
+1. Add the two repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` (Settings → Secrets and variables → Actions). Key alias: `nss393`.
+2. Actions → **Build NSS 393 Android APK** → **Run workflow**.
+3. Download the `NSS-393-apk` artifact and install `NSS-393.apk`.
+
+Without the secrets the workflow builds `NSS-393-TEST-ONLY.apk`, which cannot update an installed copy.
+
+**Moving from the old debug APK (once only):** export a backup in the old app, check that the file is saved outside the app, uninstall the old app, install the signed APK, then restore the backup.
 
 ## Local build (computer with Android development tools)
 
@@ -45,6 +47,7 @@ npm install --global npm@11
 npm install
 npm run build:native
 npm run android:setup
+npm run android:configure
 npm run android:sync
 npm run android:open
 ```
@@ -57,11 +60,11 @@ npm run android:debug
 
 Capacitor Android setup reference: https://capacitorjs.com/docs/android
 
-## Production signing and updates
+## Signing and security
 
-Before distributing a production APK, create one private release keystore and keep at least two secure backups of it. Never commit it. Configure signing with protected CI secrets or Android Studio. Every future release must use the same application ID (`in.nssunit393.app`) and the same signing key. If the key is lost or changed, Android will not install the new APK as an update over the old one; users may be forced to uninstall, which deletes app-local data.
+Every release must use the same application ID and signing key. Keep two private copies of the key and never commit it. `npm run android:configure` applies the NSS icons, version numbers and signing, turns off Android cloud backup/device transfer of app data and cleartext traffic, and removes the exact-alarm permission.
 
-Do not put keystore passwords or private key files in chat, source control, or a public workflow log. A production-signed release workflow is intentionally not enabled until the owner has safely established key custody.
+Because Android backup is off, move data to a new phone with Export protected backup → Restore.
 
 ## Android 11 compatibility
 

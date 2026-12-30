@@ -7,7 +7,9 @@ const config: CapacitorConfig = {
   android: {
     allowMixedContent: false,
     backgroundColor: '#07101f',
-    captureInput: true,
+    // false: the custom input mode breaks Malayalam and Hindi keyboards.
+    captureInput: false,
+    webContentsDebuggingEnabled: false,
   },
   plugins: {
     SplashScreen: {

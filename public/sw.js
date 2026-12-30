@@ -1,10 +1,10 @@
 /* NSS 393 offline-first service worker. Shell-first strategy; never gate app launch on network. */
-const CACHE = 'nss393-shell-v1.0.0-2026-12-26';
+const CACHE = 'nss393-shell-v1.1.0-2026-12-29';
 const PREFIX = 'nss393-';
 const CORE_ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './logo-hires.png', './logo-hires.webp', './brand-mark.webp',
-  './studio-module.js', './nss393-advanced-addon.js',
+  './studio-module.js', './nss393-advanced-addon.js', './nss393-ui.css', './nss393-security.js', './nss393-content.js', './nss393-learn.js', './nss393-ui.js',
   './nss393-knowledge-reminders.js', './nss393-date-atlas.js', './nss393-discovery.js', './nss393-editorial.js', './nss393-local-content.js'
 ];
 const toURL = p => new URL(p, self.registration.scope).href;
@@ -33,6 +33,10 @@ self.addEventListener('install', event => {
     }
     if (!self.registration.active) await self.skipWaiting();
   })());
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({type:'window'}).then(list => list.length ? list[0].focus() : self.clients.openWindow('./')));
 });
 self.addEventListener('message', event => { if (event.data?.type === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('activate', event => {

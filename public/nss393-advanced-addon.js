@@ -19,35 +19,6 @@
   const persist = () => { save(); };
   const toastSafe = (m) => typeof window.toast === 'function' ? toast(m) : console.info('[NSS]', m);
 
-  const palettes = {
-    nssCalm: {label:'NSS Calm', navy:'#29456f', blue:'#4c79b8', cyan:'#4c9d9a', gold:'#d7ad4b', bg:'#f1f5f7', card:'#ffffff', ink:'#233247', line:'#dbe4e8'},
-    serviceGreen: {label:'Service Green', navy:'#24594b', blue:'#3f8270', cyan:'#73a99a', gold:'#c9a85c', bg:'#f0f6f2', card:'#ffffff', ink:'#20372f', line:'#d8e6dd'},
-    saffronMist: {label:'Saffron Mist', navy:'#604b3d', blue:'#8a715e', cyan:'#8ba7a0', gold:'#d6a04a', bg:'#f7f4ee', card:'#fffefa', ink:'#342e29', line:'#e8dfd2'},
-    indigoGlow: {label:'Indigo Glow', navy:'#343b72', blue:'#5968ad', cyan:'#55a6b1', gold:'#d7b55d', bg:'#f1f2fa', card:'#ffffff', ink:'#262a43', line:'#dfe2f1'},
-    midnight: {label:'Midnight', navy:'#263d63', blue:'#557bb6', cyan:'#54a6a0', gold:'#d9b85c', bg:'#101a29', card:'#172438', ink:'#e8eef7', line:'#2a3b53'}
-  };
-  function applyPalette(key, saveIt=false) {
-    const p = palettes[key] || palettes.nssCalm;
-    const root = document.documentElement;
-    const map = {'--navy':p.navy,'--blue':p.blue,'--cyan':p.cyan,'--gold':p.gold,'--bg':p.bg,'--card':p.card,'--ink':p.ink,'--line':p.line};
-    Object.entries(map).forEach(([k,v]) => root.style.setProperty(k,v));
-    root.dataset.nssPalette = key in palettes ? key : 'nssCalm';
-    if (key === 'midnight') root.dataset.theme = 'dark';
-    else if (root.dataset.theme === 'dark') root.dataset.theme = 'light';
-    if (saveIt) { S.settings.colorTheme = key; persist(); }
-  }
-
-  function addThemeControl() {
-    const settings = $('settings');
-    if (!settings || $('nssPaletteControl')) return;
-    const card = document.createElement('div'); card.className='card'; card.id='nssPaletteControl';
-    card.innerHTML = `<h3>Appearance & colour theme</h3><p class="muted">Soft, low-glare NSS palettes. The Midnight option is dark mode.</p><select id="nssPaletteSelect" class="select">${Object.entries(palettes).map(([k,p])=>`<option value="${k}">${p.label}</option>`).join('')}</select><div class="muted">Theme applies to app chrome; poster/photo canvases retain their own colours.</div>`;
-    settings.appendChild(card);
-    const sel=$('nssPaletteSelect'); sel.value=S.settings.colorTheme||'nssCalm';
-    sel.addEventListener('change',()=>applyPalette(sel.value,true));
-    applyPalette(sel.value,false);
-  }
-
   function addYearWorkspace() {
     if ($('nssYearWorkspace')) return;
     const nav=$('nav'), main=document.querySelector('main');
@@ -119,7 +90,7 @@
   }
   async function importBatch(e){
     const f=e.target.files?.[0]; if(!f)return; try{
-      const data=JSON.parse(await f.text()); if(data.format!=='nss393-year-archive'||data.schemaVersion!==1||!data.batch)throw new Error('Unsupported NSS year archive format.');
+      const data=window.NSS393_SECURITY.sanitize(JSON.parse(await f.text())); if(data.format!=='nss393-year-archive'||data.schemaVersion!==1||!data.batch)throw new Error('Unsupported NSS year archive format.');
       ensure(); const b={...data.batch,id:uid('batch'),name:`${data.batch.name} (imported)`,archived:true,importedAt:new Date().toISOString()}; S.yearWorkspaces.push(b);
       const add=(key,rows)=>{S[key]||=[];const seen=new Set(S[key].map(x=>x.id).filter(Boolean));(Array.isArray(rows)?rows:[]).forEach(row=>{const copy={...row};if(copy.id&&seen.has(copy.id))copy.id=uid('import');else if(!copy.id)copy.id=uid('import');seen.add(copy.id);if(key==='actionPlans'||key==='tasks')copy.batchId=b.id;S[key].push(copy);});};
       // The volunteer registry is a fixed numbered-slot register: import into empty slots only.
@@ -192,7 +163,7 @@
   }
 
   function addAddonStyles(){if($('nssAddonStyles'))return;const s=document.createElement('style');s.id='nssAddonStyles';s.textContent=`#nssYearWorkspace .card,#nssVideoLab{border-radius:18px}#nssYearWorkspace .grid{padding:0;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}#nssYearWorkspace .input,#nssYearWorkspace .select,#nssVideoLab .input,#nssVideoLab .select{min-width:0}#nssVideoLab progress{accent-color:var(--cyan)}#nssPaletteControl{background:linear-gradient(135deg,var(--card),color-mix(in srgb,var(--cyan) 8%,var(--card)))}@media(prefers-reduced-motion:reduce){#nssYearWorkspace *,#nssVideoLab *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}`;document.head.appendChild(s);}
-  function boot(){try{ensure();addAddonStyles();addThemeControl();addYearWorkspace();addVideoLab();}catch(e){console.error('[NSS advanced add-on]',e);toastSafe('Advanced add-on could not initialise. See diagnostics.');}}
+  function boot(){try{ensure();addAddonStyles();addYearWorkspace();addVideoLab();}catch(e){console.error('[NSS advanced add-on]',e);toastSafe('Advanced add-on could not initialise. See diagnostics.');}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
-  window.NSS393Advanced={version:1,applyPalette,renderBatch,exportBatch,within,diagnostics:()=>({batches:S.yearWorkspaces?.length||0,actionPlans:S.actionPlans?.length||0,volunteers:S.volunteers?.length||0,videoSupport:!!window.MediaRecorder&&!!HTMLCanvasElement.prototype.captureStream})};
+  window.NSS393Advanced={version:1,renderBatch,exportBatch,within,diagnostics:()=>({batches:S.yearWorkspaces?.length||0,actionPlans:S.actionPlans?.length||0,volunteers:S.volunteers?.length||0,videoSupport:!!window.MediaRecorder&&!!HTMLCanvasElement.prototype.captureStream})};
 })();

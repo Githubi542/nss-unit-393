@@ -1,0 +1,57 @@
+/* NSS 393 unified design layer. Loaded after the inline styles. */
+:root{--radius:16px}
+body{line-height:1.45}
+.btn{min-height:40px;border-radius:12px}
+.btn.tiny{min-height:34px}
+.btn.alt{background:#e8eefc;color:var(--navy);border:1px solid var(--line)}
+.btn.bad{background:#b3261e;color:#fff}
+.btn.green{background:#1d7a46;color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.input,.area,.select{min-height:42px;font-size:14px}
+input[type=range],input[type=checkbox]{min-height:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.muted{font-size:12px}
+.card{border-radius:var(--radius)}
+.view .card{contain:none}
+
+/* Settings sections */
+details.fold>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:'▸';font-size:16px;color:var(--muted)}
+details.fold[open]>summary::after{content:'▾'}
+details.fold>summary h2,details.fold>summary h3{margin:0;font-size:15px}
+details.fold[open]>summary{margin-bottom:10px}
+
+/* Learn */
+.answer{display:block;width:100%;margin:8px 0;text-align:left;font-size:13px;padding:11px 12px}
+.answer.right{background:#1d7a46!important;color:#fff!important;opacity:1!important}
+.answer.wrong{background:#b3261e!important;color:#fff!important;opacity:1!important}
+.quizCard{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:left}
+.quizCard small{font-weight:600;opacity:.8}
+progress{width:100%;height:8px;accent-color:var(--blue)}
+.notice{border-left:5px solid var(--gold)}
+
+/* Palettes beyond blue and red (accent only; light/dark surfaces stay readable) */
+html[data-accent="calm"]{--navy:#29456f;--blue:#4c79b8}
+html[data-accent="green"]{--navy:#24594b;--blue:#3f8270}
+html[data-accent="saffron"]{--navy:#6b4a2f;--blue:#8a6a4a}
+html[data-accent="indigo"]{--navy:#343b72;--blue:#5968ad}
+html[data-accent="monsoon"]{--navy:#0f4c5c;--blue:#127c8a}
+html[data-accent="sunrise"]{--navy:#8a3b12;--blue:#c2571a}
+html[data-accent="plum"]{--navy:#4a2259;--blue:#7b3f8c}
+html[data-accent]:not([data-accent="blue"]):not([data-accent="red"]) .top{background:linear-gradient(150deg,var(--blue),var(--navy))}
+html[data-theme="dark"][data-accent]:not([data-accent="blue"]):not([data-accent="red"]) .nav button.on,
+html[data-theme="dark"][data-accent]:not([data-accent="blue"]):not([data-accent="red"]) .btn{background:var(--blue);color:#fff}
+html[data-theme="dark"] .btn.alt{background:#1b2c49;color:#dce7fa;border-color:#30496d}
+html[data-theme="dark"][data-palette="red"] .btn.alt{background:#3a1b27;color:#ffeaf0;border-color:#68404d}
+html[data-theme="dark"] .btn.bad{background:#b3261e;color:#fff}
+html[data-theme="dark"] .csTabs a{color:#dce7fa}
+
+/* Phone navigation: bottom bar, reachable by thumb */
+@media (max-width:759px){
+  .nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav button{flex:0 0 auto;min-height:42px}
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  .toast{bottom:84px}
+}

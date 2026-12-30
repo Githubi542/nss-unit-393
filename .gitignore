@@ -18,3 +18,5 @@ local.properties
 
 # Generated Capacitor native bridge bundle
 public/nss393-capacitor-native.bundle.js
+*.p12
+*KEYSTORE*

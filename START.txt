@@ -1,12 +1,6 @@
-NSS UNIT 393 — V1.0.0
+NSS UNIT 393 — VERSION 1.1.0
 
-This is the new consolidated V1 release identity. It retains the current app features; it is NOT the old V1 code restored.
+See README.md for what is new and ANDROID.md to build the signed APK.
+Checks: npm install; npm run check; npm run check:syntax; npm run test:e2e
 
-QUICK START
-1. Extract nss393-v1.zip.
-2. Open the nss393-v1 folder.
-3. Read README.md and REPO.md.
-4. For checks, use Node 26 + npm 11, then run: npm install; npm run check; npm run check:syntax.
-5. For Android, follow ANDROID.md. For Cloudflare, follow CLOUDFLARE.md and verify Worker identity first.
-
-Never clear app storage to troubleshoot. Keep nss393-unit-v1 and in.nssunit393.app unchanged. Back up data before any live update.
+Never clear app storage to troubleshoot. Keep nss393-unit-v1 and in.nssunit393.app unchanged. Back up data before any update.
