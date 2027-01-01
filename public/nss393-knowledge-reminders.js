@@ -31,9 +31,9 @@ function boot(){
     </details>
     <details>
       <summary><b>NSS ഗീതം — മലയാളം</b></summary>
-      <p><b>മനസ്സ് നന്നാകട്ടെ, മതമേതെങ്കിലും ആകട്ടെ…</b></p>
-      <p class="muted">നിങ്ങൾ നൽകിയ വരിഭാഗം മാത്രം ഇവിടെ ഉൾപ്പെടുത്തിയിരിക്കുന്നു. പൂർണ്ണ ഔദ്യോഗിക ഗീതത്തിന്റെ വരികൾ ലഭ്യമാണെന്ന് സ്ഥിരീകരിച്ചിട്ടില്ല; അതിനാൽ അനുമാനിച്ച് വരികൾ ചേർത്തിട്ടില്ല. യൂണിറ്റിന്റെ അംഗീകൃത പതിപ്പ് ലഭിച്ചാൽ അതേപടി ചേർക്കാം.</p>
-      <p><b>English note:</b> This is a Malayalam-language song/reference section, not an automatic word-for-word translation. Keep the Malayalam wording as the primary text.</p>
+      <p><b>മനസ്സ് നന്നാവട്ടെ, മതമേതെങ്കിലും ആകട്ടെ…</b></p>
+      <p class="muted">ഗീതത്തിന്റെ വരികൾ ഒരിക്കൽ ചേർത്താൽ, വലിയ അക്ഷരത്തിൽ ഒരുമിച്ചു പാടാം.</p>
+      <button class="btn tiny" type="button" onclick="window.NSS393_ANTHEM&&NSS393_ANTHEM.open()">ഗീതം പേജ് തുറക്കുക</button>
     </details>
     <div class="divider"></div>
     <h4>Remember / ഓർമ്മപ്പെടുത്തൽ</h4>

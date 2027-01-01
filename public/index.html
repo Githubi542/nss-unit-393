@@ -11,6 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--navy:#0b1f55;--blue:#2057c9;--cyan:#18a9d8;--gold:#f6c945;--today:#f59e0b;--bg:#eef3fb;--card:#fff;--ink:#12203c;--muted:#66738d;--line:#dbe3f1;--good:#21864a;--warn:#bd7600;--bad:#c82c3a;--shadow:0 10px 35px #0b1f5512}
+:root{--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,input,textarea,select{font:inherit}button{cursor:pointer}
 .top{background:radial-gradient(circle at 15% 10%,#285bb8 0,#123b91 38%,#06143b 78%);color:white;padding:17px 14px 19px;text-align:center;border-bottom:4px solid var(--gold);box-shadow:0 8px 28px #071b4b35}
@@ -127,8 +128,33 @@ img,canvas,video{image-rendering:auto}button{touch-action:manipulation}main{min-
   <script>if(window.Capacitor?.isNativePlatform?.()){const nssNativeScript=document.createElement("script");nssNativeScript.src="./nss393-capacitor-native.bundle.js";nssNativeScript.defer=true;document.head.appendChild(nssNativeScript)}</script>
   <link rel="stylesheet" href="./nss393-ui.css">
   <script src="./nss393-security.js"></script>
+<style id="nss393IntroCss">
+html.nssi-lock,html.nssi-lock body{overflow:hidden}
+#nss393Intro{position:fixed;inset:0;z-index:100000;background:#07101f;overflow:hidden;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;animation:nssiFailsafe .3s linear 13s forwards}
+@keyframes nssiFailsafe{to{visibility:hidden;pointer-events:none}}
+#nss393Intro>*{position:absolute;margin:0;pointer-events:none}
+#nss393Intro .nssi-layer{inset:0;width:100%;height:100%}
+.nssi-night{background:radial-gradient(120% 80% at 50% 40%,#162c66 0,#0a1538 46%,#050a1c 100%)}
+.nssi-dawn{background:linear-gradient(180deg,#0a1440 0,#272a6c 32%,#8a3f74 55%,#e8743e 70%,#ffc36b 79%,#3a1c3d 80.5%,#07101f 100%);opacity:0}
+.nssi-temple{transform-origin:0 0;will-change:transform,opacity;opacity:0}
+.nssi-wheel{left:0;top:0;opacity:0;will-change:transform,opacity}
+.nssi-stars,.nssi-dust{opacity:0}
+.nssi-sun{border-radius:50%;background:radial-gradient(circle,#fff6d2 0,#ffd27a 22%,rgba(255,150,70,.55) 42%,rgba(255,110,60,0) 70%);opacity:0;will-change:transform,opacity}
+.nssi-ring{border-radius:50%;border:2px solid #ffd27a;box-shadow:0 0 34px 6px rgba(255,200,110,.55),inset 0 0 26px rgba(255,200,110,.45);opacity:0}
+.nssi-logo{left:0;top:0;opacity:0;transform-origin:0 0;will-change:transform,opacity}
+.nssi-title{left:0;right:0;text-align:center;color:#fff;opacity:0;font-family:system-ui,sans-serif;padding:0 16px;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.nssi-title b{display:block;font-size:clamp(21px,6.2vw,30px)}
+.nssi-title span{display:block;margin-top:6px;font-size:clamp(15px,4.4vw,19px);color:#ffd27a;font-weight:800}
+.nssi-title em{display:block;margin-top:8px;font-size:12px;font-style:normal;opacity:.8}
+.nssi-title:lang(en) b{letter-spacing:.06em}.nssi-title:lang(en) span{letter-spacing:.14em}
+#nss393Intro>.nssi-skip{pointer-events:auto;right:14px;bottom:calc(14px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 16px;font:700 13px system-ui,sans-serif}
+</style>
+<noscript><style>#nss393Intro{display:none}</style></noscript>
 </head>
 <body>
+<div id="nss393Intro"></div>
+<script src="./nss393-seasons.js"></script>
+<script src="./nss393-intro.js"></script>
 <header class="top">
  <div class="brand"><img class="mark" src="./brand-mark.webp" alt="National Service Scheme logo"><div><h1>NSS UNIT 393</h1><p>GHHS Pookkottumpadam • NOT ME BUT YOU</p></div></div>
  <span class="pill">NSS • SERVICE • UNITY • RESPONSIBILITY</span>
@@ -424,9 +450,9 @@ async function collectNssDiscoveryBackupExtras(){
  const getLocal=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}};
  let directoryPhotos=[];
  try{const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('nss393-discovery-media-v1',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('photos'))r.result.createObjectStore('photos')};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});directoryPhotos=await new Promise((resolve,reject)=>{const tx=db.transaction('photos','readonly'),store=tx.objectStore('photos'),keys=store.getAllKeys(),values=store.getAll();tx.oncomplete=async()=>{try{const rows=[];for(let i=0;i<keys.result.length;i++){const blob=values.result[i];if(!blob)continue;const dataUrl=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(blob)});rows.push({id:String(keys.result[i]),dataUrl})}db.close();resolve(rows)}catch(e){db.close();reject(e)}};tx.onerror=()=>{db.close();reject(tx.error)}})}catch(e){console.warn('Discovery photo backup skipped',e)}
- return {reminders:getLocal('nss393-local-reminders-v1')||[],discoveryProgress:getLocal('nss393-discovery-progress-v1'),directory:getLocal('nss393-directory-v1'),directoryPhotos,notificationSettings:getLocal('nss393-notification-settings-v1'),autoBackup:getLocal('nss393-folder-autobackup-v1')};
+ return {reminders:getLocal('nss393-local-reminders-v1')||[],discoveryProgress:getLocal('nss393-discovery-progress-v1'),directory:getLocal('nss393-directory-v1'),directoryPhotos,notificationSettings:getLocal('nss393-notification-settings-v1'),autoBackup:getLocal('nss393-folder-autobackup-v1'),anthem:getLocal('nss393-anthem-v1'),seasonMode:localStorage.getItem('nss393-season-mode'),introPref:localStorage.getItem('nss393-intro-pref')};
 }
-async function restoreNssDiscoveryBackupExtras(extras){if(!extras||typeof extras!=='object')return;const set=(key,value)=>{if(value!==undefined&&value!==null)localStorage.setItem(key,JSON.stringify(value))};set('nss393-local-reminders-v1',extras.reminders);set('nss393-discovery-progress-v1',extras.discoveryProgress);set('nss393-directory-v1',extras.directory);set('nss393-notification-settings-v1',extras.notificationSettings);set('nss393-folder-autobackup-v1',extras.autoBackup);if(Array.isArray(extras.directoryPhotos)&&extras.directoryPhotos.length){const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('nss393-discovery-media-v1',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('photos'))r.result.createObjectStore('photos')};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});await new Promise((resolve,reject)=>{const tx=db.transaction('photos','readwrite'),store=tx.objectStore('photos');for(const row of extras.directoryPhotos){if(!row?.id||typeof row.dataUrl!=='string')continue;const match=/^data:([^;,]*);base64,(.*)$/s.exec(row.dataUrl);if(!match)continue;const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));store.put(new Blob([bytes],{type:match[1]||'application/octet-stream'}),row.id)}tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}window.NSSNative?.syncReminders?.()}
+async function restoreNssDiscoveryBackupExtras(extras){if(!extras||typeof extras!=='object')return;const set=(key,value)=>{if(value!==undefined&&value!==null)localStorage.setItem(key,JSON.stringify(value))};set('nss393-local-reminders-v1',extras.reminders);set('nss393-discovery-progress-v1',extras.discoveryProgress);set('nss393-anthem-v1',extras.anthem);['season-mode','intro-pref'].forEach((name,i)=>{const v=[extras.seasonMode,extras.introPref][i];if(typeof v==='string'&&v.length<12)localStorage.setItem('nss393-'+name,v)});set('nss393-directory-v1',extras.directory);set('nss393-notification-settings-v1',extras.notificationSettings);set('nss393-folder-autobackup-v1',extras.autoBackup);if(Array.isArray(extras.directoryPhotos)&&extras.directoryPhotos.length){const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('nss393-discovery-media-v1',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('photos'))r.result.createObjectStore('photos')};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});await new Promise((resolve,reject)=>{const tx=db.transaction('photos','readwrite'),store=tx.objectStore('photos');for(const row of extras.directoryPhotos){if(!row?.id||typeof row.dataUrl!=='string')continue;const match=/^data:([^;,]*);base64,(.*)$/s.exec(row.dataUrl);if(!match)continue;const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));store.put(new Blob([bytes],{type:match[1]||'application/octet-stream'}),row.id)}tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}window.NSSNative?.syncReminders?.()}
 async function saveToChosenFolder(interactive=true){const h=await getFolderHandle();if(!h){if(interactive)throw new Error('Choose the backup folder first.');return false}let permission=await h.queryPermission({mode:'readwrite'});if(permission!=='granted'&&interactive&&h.requestPermission)permission=await h.requestPermission({mode:'readwrite'});if(permission!=='granted'){if(interactive)throw new Error('Folder write permission is not granted. Reconnect the folder or use Export backup.');return false}const f=await h.getFileHandle('NSS_393_OFFLINE_BACKUP.json',{create:true});const w=await f.createWritable();try{const appExtras=await collectNssDiscoveryBackupExtras();await w.write(JSON.stringify({app:'NSS 393',formatVersion:4,school:'GHHS Pookkottumpadam',savedAt:new Date().toISOString(),data:S,appExtras},null,2));await w.close()}catch(err){try{await w.abort()}catch(_){}throw err}folderStatus('Backup file written successfully to the selected folder: '+(h.name||'selected folder'));return true}
 async function chooseDataFolder(){try{if(!window.showDirectoryPicker){folderStatus('Direct folder access is not supported in this browser. Use Export backup, then choose Downloads or a folder in the Android file picker.');return}const h=await window.showDirectoryPicker({id:'nss393-data-vault',mode:'readwrite'});await putFolderHandle(h);const ok=await saveToChosenFolder(true);if(ok)toast('Folder backup connected and file written')}catch(e){folderStatus('Folder backup not completed: '+(e.message||'selection cancelled or permission unavailable'));toast('Folder backup was not saved')}}
 document.getElementById('chooseDataFolder')?.addEventListener('click',chooseDataFolder);
@@ -717,8 +743,14 @@ function home(){
  let h='';for(let i=0;i<7;i++){let d=new Date(now);d.setDate(now.getDate()+i);let z=daily(d);h+=`<button class="item" style="text-align:left;width:100%;cursor:pointer" onclick="openDay(new Date(${d.getFullYear()},${d.getMonth()},${d.getDate()}))"><h3>${d.toLocaleDateString(S.settings.lang==='ml'?'ml-IN':S.settings.lang==='hi'?'hi-IN':'en-IN',{weekday:'short',day:'numeric',month:'short'})} • ${esc(z.info.primary)}</h3><p>${esc(z.ns?z.ns[4]:z.lens)}</p></button>`}document.getElementById('next7').innerHTML=h;
 }
 function renderAll(){home();renderNCal();populateYearSelect();renderYear();renderPlan();renderRecords();applyLanguage()}
-function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));document.getElementById(v).classList.add('on');document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));if(v==='home')home();if(v==='nss')renderNCal();if(v==='year'){populateYearSelect();renderYear()}if(v==='plan')renderPlan();if(v==='records')renderRecords();if(v==='settings')applyLanguage();scrollTo({top:0,behavior:'smooth'})}
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));document.getElementById(v).classList.add('on');document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));if(v==='home')home();if(v==='nss')renderNCal();if(v==='year'){populateYearSelect();renderYear()}if(v==='plan')renderPlan();if(v==='records')renderRecords();if(v==='settings')applyLanguage();document.querySelector('#nav button.on')?.scrollIntoView({inline:'nearest',block:'nearest'});scrollTo({top:0,behavior:'smooth'})}
 document.getElementById('nav').onclick=e=>{let b=e.target.closest('[data-v]');if(b)show(b.dataset.v)}
+// One step back for Android's back button. Returns false on Home with nothing open.
+window.NSS393_BACK=()=>{if(document.getElementById('nss393Intro')){window.NSS393_INTRO?.exit?.(true);return true}
+const over=[...document.querySelectorAll('.nss-overlay')].pop();if(over){const c=over.querySelector('[data-close]');if(c)c.click();else over.remove();return true}
+const m=[...document.querySelectorAll('.modal.on')].pop();if(m){const c=m.querySelector('[data-close]');if(c)c.click();else if(m.id==='modal')closeModal();else m.remove();return true}
+if(!document.getElementById('home').classList.contains('on')){show('home');window.scrollTo(0,0);return true}
+return false}
 document.getElementById('nPrev').onclick=()=>{nCursor.setMonth(nCursor.getMonth()-1);renderNCal()};document.getElementById('nNext').onclick=()=>{nCursor.setMonth(nCursor.getMonth()+1);renderNCal()};document.getElementById('nToday').onclick=()=>{const now=new Date();nCursor=new Date(now.getFullYear(),now.getMonth(),1);renderNCal()};
 document.getElementById('yearSearch').oninput=renderYear;document.getElementById('monthFilter').onchange=renderYear;document.getElementById('yearSelect').onchange=e=>{appYear=Number(e.target.value);renderYear()};document.getElementById('planSearch').oninput=renderPlan;
 monthNames.forEach((x,i)=>document.getElementById('monthFilter').insertAdjacentHTML('beforeend',`<option value="${i+1}">${x}</option>`));
@@ -1086,5 +1118,8 @@ document.addEventListener('change',e=>{if(e.target?.id==='clipsInput'){const box
 <script src="./nss393-editorial.js" defer></script>
 <script src="./nss393-local-content.js" defer></script>
 <script src="./nss393-ui.js" defer></script>
+<script src="./nss393-anthem.js" defer></script>
+<script src="./nss393-drafts.js" defer></script>
+<script src="./nss393-backup.js" defer></script>
 </body>
 </html>

@@ -23,16 +23,28 @@ function edit(file, label, marker, pattern, replacement) {
 }
 
 const manifest = join(main, 'AndroidManifest.xml');
-edit(manifest, 'no OS cloud backup of volunteer data', 'android:allowBackup="false"', /android:allowBackup="true"/,
-  'android:allowBackup="false"\n        android:fullBackupContent="false"\n        android:dataExtractionRules="@xml/nss_data_extraction_rules"\n        android:usesCleartextTraffic="false"');
+// Google backup is allowed for one folder only: the copy the app has already encrypted with the unit's password.
+edit(manifest, 'backup limited to the encrypted copy', 'android:fullBackupContent="@xml/nss_backup_rules"', /android:allowBackup="true"/,
+  'android:allowBackup="true"\n        android:fullBackupContent="@xml/nss_backup_rules"\n        android:dataExtractionRules="@xml/nss_data_extraction_rules"\n        android:usesCleartextTraffic="false"\n        android:requestLegacyExternalStorage="true"');
 edit(manifest, 'tools namespace', 'xmlns:tools=', /<manifest xmlns:android="http:\/\/schemas.android.com\/apk\/res\/android"/,
   '$& xmlns:tools="http://schemas.android.com/tools"');
 edit(manifest, 'drop exact alarm permission', 'SCHEDULE_EXACT_ALARM', /<\/manifest>/,
   '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />\n</manifest>');
+// Android 10 and older need this to save the protected copy in Documents.
+edit(manifest, 'storage permission on old Android', 'WRITE_EXTERNAL_STORAGE', /<\/manifest>/,
+  '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n</manifest>');
 
-const exclude = ['root', 'file', 'database', 'sharedpref', 'external'].map(d => `        <exclude domain="${d}" path="." />`).join('\n');
+const only = '<include domain="file" path="cloud-backup/" />';
+const xml = '<?xml version="1.0" encoding="utf-8"?>\n';
 writeFileSync(join(main, 'res/xml/nss_data_extraction_rules.xml'),
-  `<?xml version="1.0" encoding="utf-8"?>\n<data-extraction-rules>\n    <cloud-backup>\n${exclude}\n    </cloud-backup>\n    <device-transfer>\n${exclude}\n    </device-transfer>\n</data-extraction-rules>\n`);
+  `${xml}<data-extraction-rules>\n    <cloud-backup>\n        ${only}\n    </cloud-backup>\n    <device-transfer>\n        ${only}\n    </device-transfer>\n</data-extraction-rules>\n`);
+writeFileSync(join(main, 'res/xml/nss_backup_rules.xml'), `${xml}<full-backup-content>\n    ${only}\n</full-backup-content>\n`);
+
+const styles = join(main, 'res/values/styles.xml');
+edit(styles, 'navy behind the system bars', '@color/nss_window', /(<style name="AppTheme\.NoActionBar" [^>]*>\r?\n)/,
+  '$1        <item name="android:windowBackground">@color/nss_window</item>\n');
+edit(styles, 'plain splash screen', '@color/nss_splash', /(<style name="AppTheme\.NoActionBarLaunch" [^>]*>\r?\n)/,
+  '$1        <item name="windowSplashScreenBackground">@color/nss_splash</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/nss_splash_blank</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>\n');
 
 const gradle = join(android, 'app/build.gradle');
 const build = Number(process.env.GITHUB_RUN_NUMBER || 0) + 1000; // always above the old debug builds (1)

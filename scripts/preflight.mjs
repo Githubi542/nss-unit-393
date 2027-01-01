@@ -18,13 +18,14 @@ for(const f of ['manifest.webmanifest','icon-192.png','icon-512.png','logo-hires
 if(!html.includes("register('./sw.js')")) errors.push('Root-relative service worker registration missing.');
 if(manifest.start_url!=='./') errors.push(`Unexpected manifest start_url: ${manifest.start_url}`);
 if(manifest.scope&&manifest.scope!=='./') errors.push(`Unexpected manifest scope: ${manifest.scope}`);
-if(!sw.includes("const CACHE = 'nss393-shell-v1.1.0-2026-12-29'")) errors.push('Service worker cache revision was not advanced.');
+if(!sw.includes("const CACHE = 'nss393-shell-v1.2.0-2027-01-01'")) errors.push('Service worker cache revision was not advanced.');
 if(!sw.includes('launch never waits for network')) errors.push('Cache-first non-blocking navigation strategy missing.');
 if(!html.includes("onclick=\"openOps('testcentre')\"")) errors.push('Test Centre is not accessible from Settings.');
 if(html.includes('data-v="testcentre"')) errors.push('Test Centre must not occupy primary navigation.');
 if(!html.includes('id="appTheme"')||!html.includes('id="appMode"')) errors.push('Appearance controls missing.');
 if(!html.includes('Content-Security-Policy')) errors.push('Content security policy missing.');
 for(const f of ['nss393-security.js','nss393-content.js','nss393-learn.js','nss393-ui.js','nss393-ui.css']) if(!html.includes(`./${f}`)||!sw.includes(`'./${f}'`)) errors.push(`${f} is not loaded or not cached offline.`);
+for(const f of ['nss393-seasons.js','nss393-intro.js','nss393-anthem.js','nss393-drafts.js','nss393-backup.js']) if(!html.includes(`./${f}`)||!sw.includes(`'./${f}'`)) errors.push(`${f} is not loaded or not cached offline.`);
 if(!html.includes('./nss393-date-atlas.js')) errors.push('Date Atlas script missing.');
 if(!html.includes('./nss393-discovery.js')) errors.push('Discovery Hub script missing.');
 if(!sw.includes("'./nss393-discovery.js'")) errors.push('Discovery Hub is not cached for offline use.');

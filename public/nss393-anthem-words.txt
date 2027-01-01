@@ -1,0 +1,4 @@
+# NSS ഗീതം: paste the words below these notes, then save (commit) this file.
+# Lines that start with # are not shown in the app.
+# Every phone gets the words with the next build of the app.
+# ഈ കുറിപ്പുകൾക്കു താഴെ ഗീതം ഒട്ടിച്ച് ഫയൽ സേവ് (commit) ചെയ്യുക.

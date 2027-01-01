@@ -8,7 +8,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const SEC = window.NSS393_SECURITY;
 const LAST_BACKUP = 'nss393-last-backup-v1';
 const NOTIFY_KEY = 'nss393-notification-settings-v1';
-const PHRASE = 'മനസ്സ് നന്നാകട്ടെ';
+const PHRASE = 'മനസ്സ് നന്നാവട്ടെ';
 const isNative = () => !!window.Capacitor?.isNativePlatform?.();
 const readJson = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (_) { return fallback; } };
 const say = message => { if (typeof window.toast === 'function') window.toast(message); };

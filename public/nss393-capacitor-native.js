@@ -1,7 +1,8 @@
 import { Capacitor } from '@capacitor/core';
-import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { App } from '@capacitor/app';
 
 const native = Capacitor.isNativePlatform();
 const REMINDER_KEY = 'nss393-local-reminders-v1';
@@ -55,7 +56,7 @@ async function scheduleReminder(item, ask = true) {
   await LocalNotifications.schedule({ notifications: [{ id: notificationId(item.id), title: 'NSS Unit 393 reminder', body: String(item.text), channelId: CHANNEL.id, isExactNotification: false, schedule: { at, allowWhileIdle: true }, extra: { reminderId: item.id } }] });
   return true;
 }
-async function sendTestNotification(body = 'മനസ്സ് നന്നാകട്ടെ') {
+async function sendTestNotification(body = 'മനസ്സ് നന്നാവട്ടെ') {
   if (!native) throw new Error('Native notification is available only in the Android app.');
   const permission = await requestNotificationPermission();
   if (permission.display !== 'granted') throw new Error('Notification permission was not granted.');
@@ -76,7 +77,35 @@ async function syncReminders() {
   } catch (e) { console.warn('NSS reminder notification sync skipped', e); }
 }
 
+/* Safety copies. Both are already encrypted by the app before they reach here. */
+const DOC_COPY = 'NSS393/NSS393-auto-backup.json';
+const CLOUD_COPY = 'cloud-backup/nss393-cloud-backup.json';
+const put = (path, data, directory) => Filesystem.writeFile({ path, data, directory, encoding: Encoding.UTF8, recursive: true });
+const storageGranted = async () => (await Filesystem.checkPermissions()).publicStorage === 'granted';
+async function requestStorage() {
+  return (await storageGranted()) || (await Filesystem.requestPermissions()).publicStorage === 'granted';
+}
+// Documents stays on the phone even if the app is removed.
+async function writeAutoCopy(text) {
+  // Only Android 10 and older need a permission; a background save never asks for it.
+  if (!(await storageGranted())) throw new Error('Storage permission was not given');
+  try { await put(DOC_COPY, text, Directory.Documents); return DOC_COPY; }
+  catch (first) {
+    // A file left by an earlier install belongs to that install and cannot be overwritten.
+    const path = `NSS393/NSS393-auto-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    try { await put(path, text, Directory.Documents); return path; } catch (_) { throw first; }
+  }
+}
+// The only folder Android's own Google backup is allowed to include.
+async function writeCloudCopy(text) { await put(CLOUD_COPY, text, Directory.Data); }
+async function readCloudCopy() {
+  try { return String((await Filesystem.readFile({ path: CLOUD_COPY, directory: Directory.Data, encoding: Encoding.UTF8 })).data || ''); }
+  catch (_) { return ''; }
+}
+async function removeCloudCopy() { try { await Filesystem.deleteFile({ path: CLOUD_COPY, directory: Directory.Data }); } catch (_) {} }
+
 window.NSSNative = {
+  writeAutoCopy, writeCloudCopy, readCloudCopy, removeCloudCopy, requestStorage,
   isNative: native,
   async shareBlob(blob, name, mimeType) { return shareBlob(blob, name, mimeType); },
   async shareText(text, name='NSS_393_export.txt', mimeType='text/plain') {
@@ -123,6 +152,14 @@ if (native) {
     event.preventDefault(); event.stopImmediatePropagation();
     shareAnchor(anchor);
   }, true);
+  // Back closes what is open, then goes Home, then leaves the app running in the background.
+  App.addListener('backButton', () => { if (!window.NSS393_BACK?.()) App.minimizeApp(); });
+  // Keep the draft and a safety copy current whenever the app is left.
+  App.addListener('appStateChange', ({ isActive }) => {
+    if (isActive) return;
+    window.NSS393_DRAFTS?.flush?.();
+    window.NSS393_BACKUP?.snapshot?.();
+  });
   if (document.readyState === 'complete') syncReminders();
   else window.addEventListener('load', () => { syncReminders(); }, { once: true });
 }

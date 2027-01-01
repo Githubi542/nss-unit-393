@@ -1,9 +1,10 @@
 /* NSS 393 offline-first service worker. Shell-first strategy; never gate app launch on network. */
-const CACHE = 'nss393-shell-v1.1.0-2026-12-29';
+const CACHE = 'nss393-shell-v1.2.0-2027-01-01';
 const PREFIX = 'nss393-';
 const CORE_ASSETS = [
   './', './index.html', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './logo-hires.png', './logo-hires.webp', './brand-mark.webp',
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './logo-hires.png', './logo-hires.webp', './logo-1024.webp', './brand-mark.webp',
+  './nss393-seasons.js', './nss393-intro.js', './nss393-anthem.js', './nss393-anthem-words.txt', './nss393-drafts.js', './nss393-backup.js',
   './studio-module.js', './nss393-advanced-addon.js', './nss393-ui.css', './nss393-security.js', './nss393-content.js', './nss393-learn.js', './nss393-ui.js',
   './nss393-knowledge-reminders.js', './nss393-date-atlas.js', './nss393-discovery.js', './nss393-editorial.js', './nss393-local-content.js'
 ];
@@ -59,7 +60,7 @@ self.addEventListener('fetch', event => {
   const relative = url.pathname.slice(scope.pathname.length);
   const navigation = req.mode === 'navigate';
   const shell = navigation || relative === '' || relative === 'index.html';
-  const staticAsset = /\.(?:js|mjs|css|png|jpe?g|webp|svg|ico|woff2?|ttf|otf|webmanifest)$/i.test(relative);
+  const staticAsset = /\.(?:js|mjs|css|png|jpe?g|webp|svg|ico|woff2?|ttf|otf|webmanifest)$/i.test(relative) || relative === 'nss393-anthem-words.txt';
   if (!shell && !staticAsset) return;
   const key = toURL(shell ? './index.html' : './' + relative);
   const cachePromise = caches.open(CACHE);
