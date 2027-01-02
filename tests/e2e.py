@@ -127,9 +127,11 @@ def quiz_points_and_fixing_mistakes(b):
     a.page.get_by_role('button', name='Fix my mistakes').click()
     assert answer_round(a) == 3
     assert a.js('NSS393_LEARN.load().points') == total * 10
-    a.page.get_by_role('button', name='Choose another quiz').click()
-    a.page.locator('[data-set="nss"]').click(); answer_round(a)
-    assert a.js('NSS393_LEARN.load().points') == total * 10, 'a replay must not pay twice'
+    rows = a.js('NSS393_CONTENT.quiz.nss.q.length')
+    for _ in range(2):  # the next round brings the unseen questions, the one after that only old ones
+        a.page.get_by_role('button', name='Choose another quiz').click()
+        a.page.locator('[data-set="nss"]').click(); answer_round(a)
+    assert a.js('NSS393_LEARN.load().points') == rows * 10, 'a replay must not pay twice'
     a.close()
 
 @test
@@ -150,7 +152,9 @@ def reward_shop_unlock_is_permanent(b):
 
 @test
 def story_resumes_and_finishes(b):
-    a = App(b); a.disc('story'); a.shot('story')
+    a = App(b); a.disc('story'); a.shot('story-library')
+    assert a.page.locator('#discPanel [data-story]').count() == 5
+    a.page.locator('[data-story="camp"]').click(); a.shot('story')
     for step in range(20):
         if not a.page.locator('#discPanel [data-choice]').count(): break
         a.page.locator('#discPanel [data-choice]').first.click()
@@ -158,6 +162,7 @@ def story_resumes_and_finishes(b):
         if step == 2:
             day = a.page.locator('#discPanel .muted').first.inner_text()
             a.page.reload(); a.page.wait_for_function('() => !!window.NSS393_UI'); a.disc('story')
+            a.page.locator('[data-story="camp"]').click()
             assert a.page.locator('#discPanel .muted').first.inner_text() == day
     assert a.js('NSS393_LEARN.load().story.finished') is True
     assert a.js('NSS393_LEARN.load().points') == 30
@@ -222,6 +227,25 @@ def bad_and_hostile_imports_are_safe(b):
     for view in ['home', 'nss', 'year', 'plan', 'studio', 'records', 'settings']:
         a.go(view); a.page.wait_for_timeout(100)
     assert a.js('window.pwned') is None
+    a.close()
+
+@test
+def quiz_and_stories_follow_the_app_language(b):
+    a = App(b)
+    for lang in ('ml', 'hi'):
+        a.js('l=>{S.settings.lang=l; applyLanguage()}', lang)
+        a.disc('story')
+        want = a.js('l=>NSS393_TEXT[l].stories.flood.title', lang)
+        assert want in a.page.locator('[data-story="flood"]').inner_text()
+        a.page.locator('[data-story="flood"]').click(); a.shot('story-' + lang)
+        assert a.page.locator('#discPanel h3').inner_text() == a.js('l=>NSS393_TEXT[l].stories.flood.scenes.f1[0]', lang)
+        assert a.js('NSS393_BACK()') is True and a.page.locator('[data-story]').count() == 5, 'back to the story list'
+        a.disc('quiz'); a.page.locator('[data-set="calendar"]').click(); a.shot('quiz-' + lang)
+        shown = a.page.locator('#discPanel h3').inner_text()
+        assert shown in a.js('l=>NSS393_TEXT[l].quiz.calendar.q.map(r=>r[0])', lang), shown
+        assert a.js('NSS393_BACK()') is True and a.page.locator('[data-set]').count() >= 9, 'back to the quiz list'
+    a.js('S.settings.lang="en"; applyLanguage()')
+    assert 'Quiz library' in a.page.locator('#discPanel h3').inner_text(), 'redrawn in English'
     a.close()
 
 @test

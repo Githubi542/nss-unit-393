@@ -24,7 +24,7 @@ if(!html.includes("onclick=\"openOps('testcentre')\"")) errors.push('Test Centre
 if(html.includes('data-v="testcentre"')) errors.push('Test Centre must not occupy primary navigation.');
 if(!html.includes('id="appTheme"')||!html.includes('id="appMode"')) errors.push('Appearance controls missing.');
 if(!html.includes('Content-Security-Policy')) errors.push('Content security policy missing.');
-for(const f of ['nss393-security.js','nss393-content.js','nss393-learn.js','nss393-ui.js','nss393-ui.css']) if(!html.includes(`./${f}`)||!sw.includes(`'./${f}'`)) errors.push(`${f} is not loaded or not cached offline.`);
+for(const f of ['nss393-security.js','nss393-content.js','nss393-quiz-more.js','nss393-stories.js','nss393-stories-ml.js','nss393-stories-hi.js','nss393-quiz-ml.js','nss393-quiz-hi.js','nss393-learn.js','nss393-ui.js','nss393-ui.css']) if(!html.includes(`./${f}`)||!sw.includes(`'./${f}'`)) errors.push(`${f} is not loaded or not cached offline.`);
 for(const f of ['nss393-seasons.js','nss393-intro.js','nss393-anthem.js','nss393-drafts.js','nss393-backup.js']) if(!html.includes(`./${f}`)||!sw.includes(`'./${f}'`)) errors.push(`${f} is not loaded or not cached offline.`);
 if(!html.includes('./nss393-date-atlas.js')) errors.push('Date Atlas script missing.');
 if(!html.includes('./nss393-discovery.js')) errors.push('Discovery Hub script missing.');

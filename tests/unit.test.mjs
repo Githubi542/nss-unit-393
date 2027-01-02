@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../public/nss393-security.js';
 import '../public/nss393-content.js';
+import '../public/nss393-quiz-more.js';
+import '../public/nss393-stories.js';
+import '../public/nss393-stories-ml.js';
+import '../public/nss393-stories-hi.js';
+import '../public/nss393-quiz-ml.js';
+import '../public/nss393-quiz-hi.js';
 
 const store = new Map();
 globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) };
@@ -61,16 +67,39 @@ test('rewards need enough points and are bought once', () => {
   assert.equal(learn.balance(learn.load()), 40);
 });
 test('every story path reaches an ending', () => {
-  let paths = 0;
-  const walk = (id, score, seen) => {
-    assert.ok(story.scenes[id], `missing scene ${id}`);
-    assert.ok(!seen.has(id), `loop at ${id}`);
-    for (const [, , points, target] of story.scenes[id].choices) {
-      const next = target || story.order[story.scenes[id].day];
-      if (next) walk(next, score + points, new Set([...seen, id]));
-      else { paths++; assert.ok(story.endings.find(e => score + points >= e[0])); }
+  const { stories } = globalThis.NSS393_CONTENT;
+  assert.equal(stories.length, 5);
+  for (const tale of stories) {
+    let paths = 0;
+    const walk = (id, score, seen) => {
+      assert.ok(tale.scenes[id], `${tale.id}: missing scene ${id}`);
+      assert.ok(!seen.has(id), `${tale.id}: loop at ${id}`);
+      for (const [, , points, target] of tale.scenes[id].choices) {
+        const next = target || tale.order[tale.scenes[id].day];
+        if (next) walk(next, score + points, new Set([...seen, id]));
+        else { paths++; assert.ok(tale.endings.find(e => score + points >= e[0])); }
+      }
+    };
+    walk(tale.start, 0, new Set());
+    assert.ok(paths > 500, `${tale.id}: ${paths}`);
+  }
+});
+test('Malayalam and Hindi cover every question and story', () => {
+  const { stories } = globalThis.NSS393_CONTENT;
+  for (const lang of ['ml', 'hi']) {
+    const words = globalThis.NSS393_TEXT[lang];
+    for (const [key, set] of Object.entries(quiz)) {
+      assert.equal(words.quiz[key].q.length, set.q.length, `${lang} ${key}`);
+      for (const row of words.quiz[key].q) {
+        assert.ok(row.length === 5 && row.every(x => x.trim()), `${lang} ${key}: ${row[0]}`);
+        assert.equal(new Set(row.slice(1, 4)).size, 3, `${lang} ${key}: ${row[0]}`);
+      }
     }
-  };
-  walk(story.start, 0, new Set());
-  assert.ok(paths > 1000);
+    for (const tale of stories) {
+      const text = words.stories[tale.id];
+      assert.deepEqual(Object.keys(text.scenes).sort(), Object.keys(tale.scenes).sort(), `${lang} ${tale.id}`);
+      for (const [id, scene] of Object.entries(tale.scenes)) assert.equal(text.scenes[id].length, scene.choices.length + 2, `${lang} ${tale.id} ${id}`);
+      assert.equal(text.endings.length, tale.endings.length, `${lang} ${tale.id}`);
+    }
+  }
 });

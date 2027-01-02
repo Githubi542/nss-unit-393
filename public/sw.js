@@ -5,7 +5,7 @@ const CORE_ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './logo-hires.png', './logo-hires.webp', './logo-1024.webp', './brand-mark.webp',
   './nss393-seasons.js', './nss393-intro.js', './nss393-anthem.js', './nss393-anthem-words.txt', './nss393-drafts.js', './nss393-backup.js',
-  './studio-module.js', './nss393-advanced-addon.js', './nss393-ui.css', './nss393-security.js', './nss393-content.js', './nss393-learn.js', './nss393-ui.js',
+  './studio-module.js', './nss393-advanced-addon.js', './nss393-ui.css', './nss393-security.js', './nss393-content.js', './nss393-quiz-more.js', './nss393-stories.js', './nss393-stories-ml.js', './nss393-stories-hi.js', './nss393-quiz-ml.js', './nss393-quiz-hi.js', './nss393-learn.js', './nss393-ui.js',
   './nss393-knowledge-reminders.js', './nss393-date-atlas.js', './nss393-discovery.js', './nss393-editorial.js', './nss393-local-content.js'
 ];
 const toURL = p => new URL(p, self.registration.scope).href;
