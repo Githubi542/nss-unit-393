@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behind the status and navigation bars, and during the splash. -->
+    <color name="nss_window">#06143b</color>
+    <color name="nss_splash">#07101f</color>
+</resources>

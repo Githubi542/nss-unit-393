@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {spawnSync} from 'node:child_process';
-const files=['public/studio-module.js','public/nss393-advanced-addon.js','public/nss393-knowledge-reminders.js','public/nss393-date-atlas.js','public/nss393-discovery.js','public/nss393-editorial.js','public/nss393-local-content.js','public/sw.js'];
+const files=['public/nss393-quiz-more.js','public/nss393-stories.js','public/nss393-stories-ml.js','public/nss393-stories-hi.js','public/nss393-quiz-ml.js','public/nss393-quiz-hi.js','public/studio-module.js','public/nss393-advanced-addon.js','public/nss393-knowledge-reminders.js','public/nss393-date-atlas.js','public/nss393-discovery.js','public/nss393-editorial.js','public/nss393-local-content.js','public/sw.js','public/nss393-security.js','public/nss393-content.js','public/nss393-learn.js','public/nss393-ui.js','public/nss393-seasons.js','public/nss393-intro.js','public/nss393-anthem.js','public/nss393-drafts.js','public/nss393-backup.js'];
 const failures=[];
 for(const file of files){try{new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});console.log(`PASS ${file}`)}catch(e){failures.push(`${file}: ${e.message}`);console.error(`FAIL ${file}: ${e.message}`)}}
 const native=spawnSync(process.execPath,['--input-type=module','--check'],{input:fs.readFileSync('public/nss393-capacitor-native.js','utf8'),encoding:'utf8'});

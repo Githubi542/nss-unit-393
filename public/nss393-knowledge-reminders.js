@@ -31,17 +31,19 @@ function boot(){
     </details>
     <details>
       <summary><b>NSS ഗീതം — മലയാളം</b></summary>
-      <p><b>മനസ്സ് നന്നാകട്ടെ, മതമേതെങ്കിലും ആകട്ടെ…</b></p>
-      <p class="muted">നിങ്ങൾ നൽകിയ വരിഭാഗം മാത്രം ഇവിടെ ഉൾപ്പെടുത്തിയിരിക്കുന്നു. പൂർണ്ണ ഔദ്യോഗിക ഗീതത്തിന്റെ വരികൾ ലഭ്യമാണെന്ന് സ്ഥിരീകരിച്ചിട്ടില്ല; അതിനാൽ അനുമാനിച്ച് വരികൾ ചേർത്തിട്ടില്ല. യൂണിറ്റിന്റെ അംഗീകൃത പതിപ്പ് ലഭിച്ചാൽ അതേപടി ചേർക്കാം.</p>
-      <p><b>English note:</b> This is a Malayalam-language song/reference section, not an automatic word-for-word translation. Keep the Malayalam wording as the primary text.</p>
+      <p><b>മനസ്സ് നന്നാവട്ടെ, മതമേതെങ്കിലും ആകട്ടെ…</b></p>
+      <p class="muted">ഗീതത്തിന്റെ വരികൾ ഒരിക്കൽ ചേർത്താൽ, വലിയ അക്ഷരത്തിൽ ഒരുമിച്ചു പാടാം.</p>
+      <button class="btn tiny" type="button" onclick="window.NSS393_ANTHEM&&NSS393_ANTHEM.open()">ഗീതം പേജ് തുറക്കുക</button>
     </details>
     <div class="divider"></div>
     <h4>Remember / ഓർമ്മപ്പെടുത്തൽ</h4>
     <p class="muted">Add unit reminders such as permission follow-ups, report deadlines, kit returns or upcoming service days. These notes stay in this browser profile.</p>
     <label for="nss393ReminderText">Reminder</label>
-    <input id="nss393ReminderText" maxlength="240" placeholder="e.g. Submit activity report to programme officer">
+    <input class="input" id="nss393ReminderText" maxlength="240" placeholder="e.g. Submit activity report to programme officer">
     <label for="nss393ReminderDate">Date</label>
-    <input id="nss393ReminderDate" type="date">
+    <input class="input" id="nss393ReminderDate" type="date">
+    <label for="nss393ReminderTime">Time</label>
+    <input class="input" id="nss393ReminderTime" type="time" value="09:00">
     <button type="button" class="btn" id="nss393ReminderAdd">Add reminder</button>
     <div id="nss393ReminderList" aria-live="polite"></div>
     <p class="muted">Reminder data is stored separately from volunteer records. Export your regular NSS backup as usual.</p>`;
@@ -52,12 +54,12 @@ function boot(){
   const render=()=>{
     const list=$('nss393ReminderList'); if(!list)return;
     const items=read().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-    list.innerHTML=items.length?items.map(x=>`<div class="item" style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span><b>${esc(x.text)}</b><br><small>${esc(x.date||'No date')}</small></span><button type="button" data-remove="${esc(x.id)}" aria-label="Delete reminder">Done / Delete</button></div>`).join(''):'<p class="muted">No reminders yet.</p>';
+    list.innerHTML=items.length?items.map(x=>`<div class="item" style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span><b>${esc(x.text)}</b><br><small>${esc(x.date?x.date+' '+(x.time||'09:00'):'No date')}</small></span><button type="button" data-remove="${esc(x.id)}" aria-label="Delete reminder">Done / Delete</button></div>`).join(''):'<p class="muted">No reminders yet.</p>';
   };
   $('nss393ReminderAdd')?.addEventListener('click',()=>{
-    const text=$('nss393ReminderText').value.trim(),date=$('nss393ReminderDate').value;
+    const text=$('nss393ReminderText').value.trim(),date=$('nss393ReminderDate').value,time=$('nss393ReminderTime').value||'09:00';
     if(!text){alert('Enter a reminder first.');return}
-    const a=read();a.push({id:'r_'+Date.now().toString(36),text,date,createdAt:new Date().toISOString()});
+    const a=read();a.push({id:'r_'+Date.now().toString(36),text,date,time,createdAt:new Date().toISOString()});
     if(write(a)){$('nss393ReminderText').value='';render();if(date)window.NSSNative?.scheduleReminder?.(a[a.length-1])?.catch?.(e=>console.warn('Reminder notification unavailable',e))}
   });
   $('nss393ReminderList')?.addEventListener('click',e=>{
