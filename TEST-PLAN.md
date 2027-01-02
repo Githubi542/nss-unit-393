@@ -1,6 +1,6 @@
 # NSS Unit 393 — release gaps and verification plan
 
-**App version:** 1.1.0 (29 December 2026)  
+**App version:** 1.2.0 (2 January 2027)  
 **Status:** Repository-ready integration candidate; device and live-deployment certification still outstanding.
 
 ## Implemented in this candidate
@@ -74,5 +74,5 @@ This ZIP has passed static preflight, JavaScript syntax parsing, JSON parsing an
 - Select a non-curated language; verify the app explicitly says manual-authored mode and does not substitute an English/Malayalam/Hindi text body as a translation.
 - Test local words in the terminology field with a fluent speaker and preserve dialect/context rather than forcing literal translations.
 
-## Still needs a real phone (1.1.0)
-APK compile on GitHub, install, icon/splash, notification permission and delivery, each export button (share sheet), restore from file, offline launch, Play Protect behaviour.
+## Still needs a real phone (1.2.0)
+APK compile on GitHub, install, icon/splash, notification permission and delivery, each export button (share sheet), restore from file, offline launch, Play Protect behaviour, smoothness of the opening animation on a low-cost phone, the Back button, screen edges (status and navigation bars), the Documents safety copy and the update check.

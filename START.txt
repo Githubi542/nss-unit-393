@@ -1,4 +1,4 @@
-NSS UNIT 393 — VERSION 1.1.0
+NSS UNIT 393 — VERSION 1.2.0
 
 See README.md for what is new and ANDROID.md to build the signed APK.
 Checks: npm install; npm run check; npm run check:syntax; npm run test:e2e

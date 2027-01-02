@@ -19,8 +19,13 @@ concurrency:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+      - name: Read the app version
+        id: meta
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Set up Node.js LTS
         uses: actions/setup-node@v7
         with:
@@ -74,3 +79,42 @@ jobs:
           path: out/*.apk
           if-no-files-found: error
           retention-days: 30
+
+  # Publishes the APK on the Releases page, where a phone can download it and the app can see
+  # that a newer version exists. Only this job may write to the repository.
+  publish:
+    needs: build-apk
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: NSS-393-apk
+          path: out
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build-apk.outputs.version }}
+        run: |
+          set -euo pipefail
+          TAG="v$VERSION"
+          (cd out && sha256sum *.apk > SHA256SUMS.txt)
+          if [ -f out/NSS-393.apk ]; then
+            TITLE="NSS 393 $VERSION"
+            NOTES="Signed build of ${GITHUB_SHA::7}. It installs over an earlier signed version and keeps your records."
+          else
+            TITLE="NSS 393 $VERSION (test build)"
+            NOTES="Test build of ${GITHUB_SHA::7}, not signed with the unit's key. In the old app, export a backup first; then uninstall it, install this one and import the backup."
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            for asset in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do
+              gh release delete-asset "$TAG" "$asset" --yes
+            done
+            gh release upload "$TAG" out/*
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" out/* --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --latest
+          fi

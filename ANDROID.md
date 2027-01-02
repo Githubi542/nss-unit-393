@@ -30,6 +30,8 @@ The folder-backup picker uses the browser File System Access API and may remain 
 
 ## Build on GitHub
 
+Every push to `main` that changes the app builds the APK and publishes it under **Releases** as `v<version>` (with `SHA256SUMS.txt`). Raise `version` in `package.json` for each new release, and `APP_VERSION` in `public/index.html` with it.
+
 1. Add the two repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` (Settings → Secrets and variables → Actions). Key alias: `nss393`.
 2. Actions → **Build NSS 393 Android APK** → **Run workflow**.
 3. Download the `NSS-393-apk` artifact and install `NSS-393.apk`.
