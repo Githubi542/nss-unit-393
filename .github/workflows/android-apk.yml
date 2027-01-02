@@ -60,18 +60,29 @@ jobs:
         run: |
           chmod +x android/gradlew
           mkdir -p out
+          signed=
+          KS="$RUNNER_TEMP/nss393.keystore"
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/nss393.keystore"
-            export NSS_KEYSTORE_PATH="$RUNNER_TEMP/nss393.keystore"
+            # Copying on a phone can add spaces or line breaks, so keep only base64 characters.
+            if printf '%s' "$KEYSTORE_BASE64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$KS" 2>/dev/null \
+               && keytool -list -keystore "$KS" -storepass:env NSS_KEYSTORE_PASSWORD -alias "$NSS_KEY_ALIAS" >/dev/null 2>&1; then
+              signed=1
+            else
+              echo "::warning title=Signing key not usable::ANDROID_KEYSTORE_BASE64 or ANDROID_KEYSTORE_PASSWORD is wrong, so this is a TEST APK. Paste both again from the signing key ZIP (see ANDROID.md)."
+            fi
+          else
+            echo "::warning::No signing secrets, so this is a TEST APK that cannot update an installed copy. See ANDROID.md."
+          fi
+          if [ -n "$signed" ]; then
+            export NSS_KEYSTORE_PATH="$KS"
             (cd android && ./gradlew --no-daemon assembleRelease)
             cp android/app/build/outputs/apk/release/app-release.apk out/NSS-393.apk
             "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs out/NSS-393.apk
-            rm -f "$NSS_KEYSTORE_PATH"
           else
-            echo "::warning::No signing secrets. Building a TEST APK that cannot update an installed copy. See ANDROID.md."
             (cd android && ./gradlew --no-daemon assembleDebug)
             cp android/app/build/outputs/apk/debug/app-debug.apk out/NSS-393-TEST-ONLY.apk
           fi
+          rm -f "$KS"
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
